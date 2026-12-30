@@ -1,0 +1,77 @@
+import { writeFileSync } from 'node:fs'
+const topics = ['Automobili', 'Nauka', 'Putovanja', 'Sport']
+const pairs = [
+  [0, 'Zašto automobil klizi kroz krivinu?', 'Narandžasti sportski automobil u oblaku dima na stazi.'],
+  [1, 'Kako raketa menja pravac?', 'Bela raketa se uspinje iznad oblaka.'],
+  [2, 'Kako voz prelazi Alpe?', 'Crveni voz na vijaduktu među snežnim vrhovima.'],
+  [3, 'Trojka u poslednjoj sekundi', 'Košarkaška lopta tik iznad obruča.'],
+  [3, 'Kako izgleda savršen servis?', 'Teniser podbacuje lopticu pred servis.'],
+  [0, 'Četiri gume za dve sekunde?', 'Ekipa u boksu menja točak crvenog bolida.'],
+  [1, 'Kako nastaje munja?', 'Munja iznad planinskog lanca.'],
+  [2, 'Svitanje među dinama', 'Sunce obasjava peščane dine i karavan.'],
+  [0, 'Zašto je spojler važan?', 'Zadnje krilo žutog automobila na stazi.'],
+  [2, 'Venecija iz gondole', 'Gondolijer u uskom venecijanskom kanalu.'],
+  [3, 'Kako se skače bez prskanja?', 'Skakač u saltu iznad bazena.'],
+  [1, 'Kako rastu kristali?', 'Svetlost prolazi kroz ljubičaste kristale.'],
+]
+const posts = [
+  ['Trkačka putanja', 'Crveni bolid u krivini'],
+  ['Usijane kočnice', 'Užareni kočioni disk'],
+  ['Koliko traje punjenje?', 'Električni automobil na punjaču'],
+  ['Šare za kišu', 'Kišne kapi na gazećem sloju gume'],
+  ['Reli u vazduhu', 'Reli automobil iznad šljunka'],
+  ['Unutar V8 motora', 'Metalni delovi osmocilindričnog motora'],
+  ['Noćna vožnja', 'Žuti auto na osvetljenoj ulici'],
+  ['Klasik na obali', 'Tirkizni kabriolet kraj mora'],
+  ['Saturnovi prstenovi', 'Saturn u svemiru'],
+  ['Polarna svetlost', 'Zelene svetlosne zavese iznad planina'],
+  ['Odakle dolazi lava?', 'Vulkan u erupciji'],
+  ['Kako oko vidi boje?', 'Detalj plavog oka'],
+  ['More koje svetli', 'Plavo svetlucanje talasa'],
+  ['Pomračenje Sunca', 'Svetlosni prsten oko Meseca'],
+  ['Geometrija pahulje', 'Razgranata ledena pahulja'],
+  ['Galaksija Andromeda', 'Spiralna galaksija među zvezdama'],
+  ['Kapije Japana', 'Crvena kapija kraj vode'],
+  ['Slapovi Islanda', 'Vodopad između zelenih litica'],
+  ['Krovovi Santorinija', 'Bele kuće s plavim kupolama'],
+  ['Iznad Kapadokije', 'Baloni nad stenovitim dolinama'],
+  ['Tokio posle ponoći', 'Neonska svetla Tokija'],
+  ['Stazama Inka', 'Ruševine Maču Pikčua'],
+  ['Plitvička jezera', 'Drvena staza iznad bistrog jezera'],
+  ['Boje Havane', 'Pastelne fasade i plavi automobil'],
+  ['U srcu talasa', 'Surfer ispod talasa'],
+  ['Uspon na dva točka', 'Biciklista na brdskom putu'],
+  ['Start na 100 metara', 'Sprinter u startnom položaju'],
+  ['Putanja penala', 'Fudbalska lopta u mreži'],
+  ['Penjanje po steni', 'Penjač na strmoj litici'],
+  ['Skijanje van staze', 'Skijaš u dubokom snegu'],
+  ['Ritam veslanja', 'Veslači na jezeru'],
+  ['Brzina udarca', 'Bokser s crvenim rukavicama'],
+]
+function entry(id, topic, title, alt, j) {
+  return {
+    id,
+    topic,
+    theme: topics[topic],
+    title,
+    alt,
+    j,
+    image: './media/' + id + '.jpg',
+    video: j === null ? './media/' + id + '.mp4' : null,
+    author: 'Algorithm Lab uz OpenAI ImageGen',
+    origin: 'Originalni AI kadar' + (j === null ? ', lokalna animacija i montaža' : ''),
+    license: 'Projektni materijal, bez spoljnih medijskih licenci',
+    source: null,
+  }
+}
+writeFileSync(
+  'public/manifest.json',
+  JSON.stringify(
+    [
+      ...pairs.map(([t, title, a], i) => entry('pair-' + i, t, title, a, null)),
+      ...posts.map(([title, a], i) => entry('post-' + i, Math.floor(i / 8), title, a, i % 8)),
+    ],
+    null,
+    2,
+  ),
+)
