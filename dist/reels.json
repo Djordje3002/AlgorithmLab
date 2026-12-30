@@ -358,5 +358,95 @@
     "tag": "tenis",
     "image": "./media/pair-4.jpg",
     "video": "./media/pair-4.mp4"
+  },
+  {
+    "id": "reel-4-0",
+    "topic": 4,
+    "title": "Kako nastaje sinus?",
+    "caption": "Prati plavu tačku na kružnici. Njena visina crta roze talas dok ugao raste.",
+    "tag": "trigonometrija",
+    "image": "./media/reel-4-0.jpg",
+    "video": "./media/reel-4-0.mp4"
+  },
+  {
+    "id": "reel-4-1",
+    "topic": 4,
+    "title": "Trougao 3, 4, 5",
+    "caption": "Kvadrati kateta daju 9 + 16 = 25. Kolika je onda hipotenuza?",
+    "tag": "pitagora",
+    "image": "./media/reel-4-1.jpg",
+    "video": "./media/reel-4-1.mp4"
+  },
+  {
+    "id": "reel-4-2",
+    "topic": 4,
+    "title": "Trougao u trouglu",
+    "caption": "Iz svakog trougla ukloni sredinu. Posle svakog koraka ostaje triput više malih trouglova.",
+    "tag": "fraktali",
+    "image": "./media/reel-4-2.jpg",
+    "video": "./media/reel-4-2.mp4"
+  },
+  {
+    "id": "reel-4-3",
+    "topic": 4,
+    "title": "Dve tačke, isti kvadrat",
+    "caption": "Probaj sa 2 i −2. Obe tačke su na visini 4, sa suprotnih strana ose simetrije.",
+    "tag": "parabola",
+    "image": "./media/reel-4-3.jpg",
+    "video": "./media/reel-4-3.mp4"
+  },
+  {
+    "id": "reel-4-4",
+    "topic": 4,
+    "title": "Šta je uvek 2?",
+    "caption": "Na kocki izbroj temena, oduzmi broj ivica i dodaj broj strana. Probaj i sa piramidom.",
+    "tag": "geometrija",
+    "image": "./media/reel-4-4.jpg",
+    "video": "./media/reel-4-4.mp4"
+  },
+  {
+    "id": "reel-4-5",
+    "topic": 4,
+    "title": "Beskonačno do jedan",
+    "caption": "Oboji polovinu preostalog dela kvadrata. Zbir obojenih površina sve je bliži celini.",
+    "tag": "redovi",
+    "image": "./media/reel-4-5.jpg",
+    "video": "./media/reel-4-5.mp4"
+  },
+  {
+    "id": "reel-4-6",
+    "topic": 4,
+    "title": "Cvet iz jednačine",
+    "caption": "Koliko latica vidiš? Dok ugao θ obiđe pun krug, kriva iscrta osam latica.",
+    "tag": "polarnekoordinate",
+    "image": "./media/reel-4-6.jpg",
+    "video": "./media/reel-4-6.mp4"
+  },
+  {
+    "id": "reel-4-7",
+    "topic": 4,
+    "title": "Kako izmeriti π?",
+    "caption": "Podeli obim upisanog pravilnog mnogougla prečnikom kruga. Što je više stranica, bliži si broju π.",
+    "tag": "brojpi",
+    "image": "./media/reel-4-7.jpg",
+    "video": "./media/reel-4-7.mp4"
+  },
+  {
+    "id": "reel-4-8",
+    "topic": 4,
+    "title": "Koliko tačaka vidiš?",
+    "caption": "Počni sa jednom tačkom i udvostruči broj osam puta. Na kraju ih je čak 256.",
+    "tag": "stepeni",
+    "image": "./media/reel-4-8.jpg",
+    "video": "./media/reel-4-8.mp4"
+  },
+  {
+    "id": "reel-4-9",
+    "topic": 4,
+    "title": "Ugao koji se ne menja",
+    "caption": "AB je prečnik. Dok tačka C klizi po polukružnici između A i B, ugao kod C ostaje prav.",
+    "tag": "tales",
+    "image": "./media/reel-4-9.jpg",
+    "video": "./media/reel-4-9.mp4"
   }
 ]

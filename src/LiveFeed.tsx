@@ -29,10 +29,10 @@ import {
   type Command,
   type FeedState,
 } from './feed'
-import { topics } from './catalog'
+import { feedTopics as topics } from './catalog'
 import { Modal, Topic, reduced } from './ui'
 
-const names = ['@pun.gas', '@mikrosvet', '@van.mape', '@u.pokretu']
+const names = ['@pun.gas', '@mikrosvet', '@van.mape', '@u.pokretu', '@matematika']
 const labels = {
   quick: 'Brz preskok',
   watch: 'Gledanje',
@@ -261,8 +261,16 @@ function Player({
     </>
   )
 }
-export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
-  const [state, setState] = useState(() => start(base))
+export function Feed({
+  base,
+  sim,
+  openingTopic,
+}: {
+  base?: number[]
+  sim: boolean
+  openingTopic?: number
+}) {
+  const [state, setState] = useState(() => start(base, openingTopic))
   const [epoch, restart] = useState(0)
   const player = useRef<HTMLVideoElement>(null)
   const [dialog, setDialog] = useState(false)
@@ -336,7 +344,7 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
             aria-label="Resetuj feed"
             onClick={() => {
               restart((n) => n + 1)
-              setState(start(base))
+              setState(start(base, openingTopic))
               setDir(1)
               pop(0)
             }}
@@ -456,10 +464,11 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
             <Totals state={state} />
             <Queue state={state} />
           </div>
-          <h3>40 objava · 10 po temi</h3>
+          <h3>{reels.length} objava · 10 po temi</h3>
           <p>
-            {seed}. Svaki procenat je ciljani udeo teme u preporukama. Pet sličica pokazuje trenutni plan
-            koji se menja sa svakom novom reakcijom.
+            {seed}. Svaki procenat je ciljani udeo teme u preporukama. Matematika uvek kreće sa
+            neutralnom težinom jer nije u uvodnim parovima. Pet sličica pokazuje trenutni plan koji se
+            menja sa svakom novom reakcijom.
           </p>
           <h3>Koliko si odgledao?</h3>
           <p>
@@ -490,11 +499,12 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
           <p>
             Prednost imaju neviđene objave i teme koje su u poslednjih sedam objava bile ispod cilja.
             Lajk ili gledanje do kraja daju dodatnu prednost odmah, a posle dve iste teme tražimo
-            promenu. Posle svih 40 objave se ponavljaju.
+            promenu. Nakon {reels.length} različitih objava počinje ponavljanje.
           </p>
           <p>
-            Ovo je obrazovni model sa izmišljenim profilima i animiranim AI kadrovima. Pravila su
-            napravljena za ovaj eksperiment.
+            Ovo je obrazovni model sa izmišljenim profilima. Matematičke animacije su nacrtane iz
+            jednačina, a ostale objave koriste animirane AI kadrove. Pravila su napravljena za ovaj
+            eksperiment.
           </p>
         </Modal>
       )}

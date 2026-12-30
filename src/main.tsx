@@ -15,7 +15,7 @@ import {
   Keyboard,
   CheckCircle2,
 } from 'lucide-react'
-import { pairs, example } from './catalog'
+import { pairs, example, mathTopic } from './catalog'
 import { replay } from './learn'
 import { Card, Strip, Graph, Modal, Method, reduced } from './ui'
 import { Compare } from './Compare'
@@ -25,10 +25,13 @@ import './style.css'
 import './feed.css'
 
 type Stage = 'choice' | 'reveal' | 'compare' | 'end' | 'free'
+function feedRoute() {
+  return ['#feed', '#matematika'].includes(location.hash) ? location.hash : ''
+}
 function App() {
-  const [feed, switchFeed] = useState(location.hash === '#feed')
+  const [feed, switchFeed] = useState(feedRoute)
   useEffect(() => {
-    const change = () => switchFeed(location.hash === '#feed')
+    const change = () => switchFeed(feedRoute())
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
@@ -144,7 +147,15 @@ function App() {
         button?.focus({ preventScroll: true })
     } else document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [n, stage, epoch, feed])
-  if (feed) return <Feed base={done ? steps[5].after : undefined} sim={sim} />
+  if (feed)
+    return (
+      <Feed
+        key={feed}
+        openingTopic={feed === '#matematika' ? mathTopic : undefined}
+        base={done ? steps[5].after : undefined}
+        sim={sim}
+      />
+    )
   const choice = stage === 'choice',
     free = stage === 'free'
   return (

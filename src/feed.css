@@ -66,6 +66,9 @@
     width: 22px;
   }
 }
+.t4 {
+  --color: #ff92bd;
+}
 .feedPage {
   height: 100vh;
   height: 100dvh;
@@ -502,10 +505,7 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 9px;
 }
-.upcoming .t0,
-.upcoming .t1,
-.upcoming .t2,
-.upcoming .t3 {
+.upcoming > div + div > div {
   min-width: 0;
   text-align: center;
   font-size: clamp(10px, 0.86vw, 13px);
@@ -935,4 +935,52 @@
   .signal i {
     transition: none;
   }
+}
+
+@media (max-width: 760px) {
+  .signal:last-child:nth-child(odd) {
+    grid-column: span 2;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .signal:last-child:nth-child(odd) > div {
+    grid-column: auto;
+  }
+  .signal:last-child:nth-child(odd) > b {
+    grid-area: auto;
+  }
+  .signal .topic {
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 390px) {
+  .signals {
+    column-gap: 14px;
+  }
+  .signal .topic {
+    font-size: 12px;
+  }
+  .signal b {
+    font-size: 15px;
+    width: 39px;
+  }
+}
+@media (min-width: 761px) and (max-height: 670px) {
+  .livePanel .upcoming {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (min-height: 791px) and (max-height: 850px) {
+  .livePanel {
+    gap: 14px;
+    padding-block: 20px;
+  }
+}
+.upcoming > div + div > div {
+  container-type: inline-size;
+}
+.upcoming > div + div > div > span {
+  font-size: clamp(8px, 16cqw, 12px);
+  letter-spacing: -0.02em;
 }

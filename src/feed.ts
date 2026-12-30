@@ -1,5 +1,5 @@
 import reels from '../public/reels.json'
-import { zeros } from './learn'
+import { feedTopics } from './catalog'
 export { reels }
 export const points = { like: 1.25, quick: -0.9, skip: -0.35, less: -2.2 }
 export type Signal = keyof typeof points
@@ -18,15 +18,20 @@ export type FeedState = {
     after: number
   }
 }
-export function start(base = zeros()): FeedState {
-  const topic = base.indexOf(Math.max(...base))
+export function start(seed: number[] = [], openingTopic?: number): FeedState {
+  // The six introductory pairs cover four topics. Unseen topics start neutral.
+  const base = feedTopics.map((_, i) => seed[i] ?? 0)
+  const topic =
+    openingTopic !== undefined && feedTopics[openingTopic]
+      ? openingTopic
+      : base.indexOf(Math.max(...base))
   return {
     base,
     path: [reels.findIndex((p) => p.topic === topic)],
     cursor: 0,
     signals: {},
     watched: {},
-    blocked: zeros(),
+    blocked: feedTopics.map(() => 0),
   }
 }
 // Durations of the two local media sets are checked by scripts/verify.mjs.
@@ -104,7 +109,7 @@ function change(
     (action === 'watch' || action === 'complete') && s.last?.action === 'watch' && s.last.id === id
   const before = continuing ? s.last!.before : profile(s).percentages[topic]
   const path = s.path.slice(0, s.cursor + 1)
-  const blocked = zeros()
+  const blocked = feedTopics.map(() => 0)
   path.forEach((item, i) => {
     if (next.signals[item] === 'less') blocked[reels[item].topic] = i + 5
   })

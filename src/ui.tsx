@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CarFront, Atom, Mountain, Volleyball, X, Pause, Play, Check, ArrowUpRight } from 'lucide-react'
-import { topics, type Post } from './catalog'
+import {
+  CarFront,
+  Atom,
+  Mountain,
+  Volleyball,
+  Pi,
+  X,
+  Pause,
+  Play,
+  Check,
+  ArrowUpRight,
+} from 'lucide-react'
+import { topics, feedTopics, type Post } from './catalog'
 import { stats, type History } from './learn'
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const fmt = (n: number) => n.toFixed(3).replace('.', ',').replace('-', '−')
 export function Topic({ id }: { id: number }) {
-  const Icon = [CarFront, Atom, Mountain, Volleyball][id]
+  const Icon = [CarFront, Atom, Mountain, Volleyball, Pi][id]
   return (
     <span className={'topic t' + id}>
       <Icon size={18} />
-      {topics[id]}
+      {feedTopics[id]}
     </span>
   )
 }
@@ -249,8 +260,9 @@ export function Method() {
       </p>
       <p>
         Algorithm Lab je izrađen uz Codex za kod, tekst i testove. Kadrovi su generisani alatom OpenAI
-        ImageGen. Ukupno 48 animacija koristi te kadrove i lokalne efekte. Font Manrope (OFL) i ikone
-        Lucide (ISC/MIT) nalaze se u paketu.
+        ImageGen. Ukupno 48 animacija koristi te kadrove i lokalne efekte. Još 10 animacija u feedu
+        prikazuje matematičke konstrukcije nacrtane iz jednačina. Font Manrope (OFL) i ikone Lucide
+        (ISC/MIT) nalaze se u paketu.
       </p>
       <a href="./manifest.json" download>
         Preuzmi spisak medija za eksperiment

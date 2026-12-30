@@ -4,7 +4,12 @@ import assert from 'node:assert/strict'
 const all = JSON.parse(readFileSync('dist/manifest.json'))
 assert.equal(new Set(all.map((p) => p.id)).size, 44)
 const reels = JSON.parse(readFileSync('dist/reels.json'))
-assert.equal(reels.length, 40)
+assert.equal(reels.length, 50)
+assert.equal(new Set(reels.map((r) => r.video)).size, reels.length)
+for (const p of reels) {
+  assert(existsSync('dist/' + p.video))
+  assert(existsSync('dist/' + p.image))
+}
 for (const p of [...all, ...reels.filter((r) => r.id.startsWith('reel-'))]) {
   assert(existsSync('dist/' + p.image))
   if (p.id.startsWith('reel-')) assert(p.title && p.caption && p.tag)
