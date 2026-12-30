@@ -2,9 +2,22 @@
 
 Interaktivni dodatak izlaganju „Algoritam bira umesto mene – koliko je moj izbor zaista moj?” za RAF Challenge 2027. Aplikacija radi na srpskom jeziku, latinicom. Prezentacija je odvojena.
 
-**[Pokreni eksperiment](https://djordje3002.github.io/AlgorithmLab/)** · [QR kod za projekciju](docs/AlgorithmLab-QR.png) · [Tekst za izlaganje](docs/Govor.txt) · [Rezultati provera](docs/Provere.md)
+**[Feed uživo](https://djordje3002.github.io/AlgorithmLab/#feed)** · **[Pokreni eksperiment](https://djordje3002.github.io/AlgorithmLab/)** · [QR kod za projekciju](docs/AlgorithmLab-QR.png) · [Tekst za izlaganje](docs/Govor.txt) · [Rezultati provera](docs/Provere.md)
 
 ![Izbor snimaka, procena modela i poređenje preporuka](docs/AlgorithmLab-ekrani.png)
+
+## Feed uživo
+
+Otvori [feed](https://djordje3002.github.io/AlgorithmLab/#feed) za ravnomeran početak ili dovrši šest izbora pa klikni na **Feed uživo** za početak iz naučenih težina. U katalogu je 40 objava, po deset za svaku temu. Profili su izmišljeni. Podaci o reakcijama su lokalni i brišu se pri izlasku iz feeda. Reset vraća početne težine.
+
+- Lajk ili dvostruki dodir dodaje 1,25. Dugme srca ponovo uklanja lajk.
+- Preskok oduzima 0,55. Skrol ili strelica nadole bez reakcije računa se kao preskok. Povratak ne menja skor.
+- „Ne zanima me” oduzima 2,20 i sklanja temu za naredne četiri objave. Ako su sve teme sklonjene, najranije sklonjena se vraća prva.
+- Svaka objava ima najviše jednu važeću reakciju. Nova zamenjuje staru. Na tastaturi koristi ↑, ↓, L i N.
+
+U modulu src/feed.ts početnoj težini teme dodaje se zbir njenih reakcija. Za zbir x ≥ 0 koristimo 1 + x, a za x < 0 koristimo 1 / (1 − x). Normalizacija i zaokruživanje najvećim ostacima daju četiri ciljana udela sa zbirom od 100%. Stvarni redosled zavisi i od dostupnosti neviđenih snimaka. Za poslednjih najviše sedam objava računamo koliko svakoj temi nedostaje do cilja sa sledećom objavom. Trenutni lajk daje bonus 0,8 pri izboru sledeće teme. Posle dve uzastopne objave iste teme njen prioritet se smanjuje za 10. U detaljima su sledećih pet preporuka ako se procena ne promeni.
+
+Katalog je u public/reels.json. Četiri uvodna klipa dopunjuje 36 novih animacija, generisanih iz lokalnih JPG kadrova komandom `node scripts/reel-media.mjs` uz FFmpeg. Svaka nova animacija traje šest sekundi.
 
 ## Pokretanje na Macu
 
@@ -68,6 +81,6 @@ Katalog je u public/manifest.json. Moduli su src/learn.ts, rank.ts, replace.ts, 
 
 Katalog, stopa učenja, prag za prikaz, odbitak i pravilo zamene su odluke ovog projekta. Svaka objava ima jednu ručno izabranu oznaku. Privlačan kadar može biti razlog izbora. Šest odgovora ne određuje osobu. Raznovrsnost tema sama ne meri raznovrsnost mišljenja, zadovoljstvo ili manipulaciju. Ovaj primer ne opisuje interne algoritme platformi.
 
-Codex je korišćen za implementaciju, tekstove i provere, OpenAI ImageGen za 44 originalna kadra. Sve scene su ilustrativne. Svih 12 klipova su animacije tih kadrova sa lokalnim svetlosnim efektima i pomacima kamere. Nema preuzetih snimaka sa mreža. Zamene obuhvataju drift, raketu, voz, koš, tenis, boks za zamenu guma, munju, dine, spojler, gondolu, skok i kristale. Za svaku objavu su u manifestu evidentirani ID, tema, naslov, opis, putanje, poreklo i status licence. Spoljni URL medija ne postoji.
+Codex je korišćen za implementaciju, tekstove i provere, OpenAI ImageGen za 80 originalnih kadrova. Sve scene su ilustrativne. Svih 48 klipova su animacije tih kadrova sa lokalnim svetlosnim efektima i pomacima kamere. Nema preuzetih snimaka sa mreža. Zamene obuhvataju drift, raketu, voz, koš, tenis, boks za zamenu guma, munju, dine, spojler, gondolu, skok i kristale. Za svaku objavu iz uvodnog eksperimenta su u manifestu evidentirani ID, tema, naslov, opis, putanje, poreklo i status licence. Spoljni URL medija ne postoji.
 
 Font Manrope je lokalno uključen pod SIL OFL 1.1. Lucide koristi ISC i MIT. React, React DOM i Scheduler koriste MIT. Tekstovi licenci su u public/fonts i public/licenses, odnosno u istim podfolderima produkcionog paketa.

@@ -3,16 +3,19 @@ import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 const all = JSON.parse(readFileSync('dist/manifest.json'))
 assert.equal(new Set(all.map((p) => p.id)).size, 44)
-for (const p of all) {
+const reels = JSON.parse(readFileSync('dist/reels.json'))
+assert.equal(reels.length, 40)
+for (const p of [...all, ...reels.filter((r) => r.id.startsWith('reel-'))]) {
   assert(existsSync('dist/' + p.image))
-  assert(p.alt && p.author && p.license && p.origin)
+  if (p.id.startsWith('reel-')) assert(p.title && p.caption && p.tag)
+  else assert(p.alt && p.author && p.license && p.origin)
   if (!p.video) continue
   const streams = JSON.parse(
     execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', 'dist/' + p.video]),
   ).streams
   assert.equal(streams.length, 1)
   assert.equal(streams[0].codec_name, 'h264')
-  assert.equal(Number(streams[0].duration), 5)
+  assert.equal(Number(streams[0].duration), p.id.startsWith('reel-') ? 6 : 5)
   assert.equal(streams[0].pix_fmt, 'yuv420p')
 }
-console.log('Proverene 44 slike i svih 12 nemih klipova H.264 od 5 s.')
+console.log('Proverene slike i nemi H.264 klipovi za eksperiment i feed.')

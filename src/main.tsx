@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Radio,
   CircleHelp,
   RotateCcw,
   Undo2,
@@ -19,10 +20,18 @@ import { replay } from './learn'
 import { Card, Strip, Graph, Modal, Method, reduced } from './ui'
 import { Compare } from './Compare'
 import { Explore } from './Explore'
+import { Feed } from './LiveFeed'
 import './style.css'
+import './feed.css'
 
 type Stage = 'choice' | 'reveal' | 'compare' | 'end' | 'free'
 function App() {
+  const [feed, switchFeed] = useState(location.hash === '#feed')
+  useEffect(() => {
+    const change = () => switchFeed(location.hash === '#feed')
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
   const [stage, go] = useState<Stage>('choice')
   const [dialog, show] = useState<'method' | 'help' | null>(null)
   const [history, save] = useState<number[]>([])
@@ -88,14 +97,15 @@ function App() {
     }
   }
   useEffect(() => {
-    if (stage === 'choice' && sim && !done && !paused && !dialog && pick === null) {
+    if (!feed && stage === 'choice' && sim && !done && !paused && !dialog && pick === null) {
       const id = setTimeout(() => choose(example[n]), 540)
       return () => clearTimeout(id)
     }
   })
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (stage !== 'choice' || dialog || sim || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      if (feed || stage !== 'choice' || dialog || sim || e.repeat || e.ctrlKey || e.metaKey || e.altKey)
+        return
       if (e.key === '1' || e.key === '2') choose(Number(e.key) - 1)
       if (e.key === 'Backspace') {
         e.preventDefault()
@@ -106,7 +116,7 @@ function App() {
     return () => window.removeEventListener('keydown', key)
   })
   useEffect(() => {
-    if (stage === 'choice' && !done && pairs[n + 1]) {
+    if (!feed && stage === 'choice' && !done && pairs[n + 1]) {
       const clips = pairs[n + 1].map((p) => {
         const video = document.createElement('video')
         video.preload = 'auto'
@@ -120,9 +130,9 @@ function App() {
           v.load()
         })
     }
-  }, [n, stage])
+  }, [n, stage, feed])
   useEffect(() => {
-    if (stage === 'end') return
+    if (feed || stage === 'end') return
     window.scrollTo(0, 0)
     if (stage === 'choice' && !done && !sim) {
       const button = document.querySelector<HTMLButtonElement>('.choose')
@@ -133,7 +143,8 @@ function App() {
       )
         button?.focus({ preventScroll: true })
     } else document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
-  }, [n, stage, epoch])
+  }, [n, stage, epoch, feed])
+  if (feed) return <Feed base={done ? steps[5].after : undefined} sim={sim} />
   const choice = stage === 'choice',
     free = stage === 'free'
   return (
@@ -174,6 +185,14 @@ function App() {
             )}
           </div>
           <nav>
+            <button
+              className="openFeed"
+              disabled={pick !== null}
+              onClick={() => (location.hash = 'feed')}
+            >
+              <Radio />
+              Feed uživo
+            </button>
             <button onClick={() => show('help')} aria-label="Kako radi?">
               <CircleHelp />
               <span>Kako radi?</span>

@@ -263,7 +263,16 @@ export function Compare({ history, sim, end, go, reset, method }: Props) {
               <BookOpen />
               Metod i izvori
             </button>
-            <button className="primary" onClick={() => go('free')}>
+            <button
+              className="primary"
+              onClick={() => {
+                go('compare')
+                location.hash = 'feed'
+              }}
+            >
+              Feed uživo
+            </button>
+            <button onClick={() => go('free')}>
               <Compass />
               Slobodno istraživanje
             </button>

@@ -249,11 +249,15 @@ export function Method() {
       </p>
       <p>
         Algorithm Lab je izrađen uz Codex za kod, tekst i testove. Kadrovi su generisani alatom OpenAI
-        ImageGen. Svih 12 animacija koristi te kadrove i lokalne efekte. Font Manrope (OFL) i ikone
+        ImageGen. Ukupno 48 animacija koristi te kadrove i lokalne efekte. Font Manrope (OFL) i ikone
         Lucide (ISC/MIT) nalaze se u paketu.
       </p>
       <a href="./manifest.json" download>
-        Preuzmi spisak medija
+        Preuzmi spisak medija za eksperiment
+      </a>
+      <br />
+      <a href="./reels.json" download>
+        Preuzmi spisak objava za feed
       </a>
     </>
   )

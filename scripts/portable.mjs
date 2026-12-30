@@ -16,7 +16,7 @@ let css = file('assets/' + readdirSync('dist/assets').find((f) => f.endsWith('.c
   (_, f) => uri(f),
 )
 const js = file('assets/' + readdirSync('dist/assets').find((f) => f.endsWith('.js')))
-  .replaceAll(/\.\/(media\/[\w.-]+|manifest.json|logo.svg)/g, (_, f) => uri(f))
+  .replaceAll(/\.\/(media\/[\w.-]+|reels.json|manifest.json|logo.svg)/g, (_, f) => uri(f))
   .replaceAll('</script', '<\\/script')
 const html = file('index.html')
   .replace('./logo.svg', uri('logo.svg'))
