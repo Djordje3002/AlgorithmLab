@@ -2,7 +2,7 @@
 
 Interaktivni dodatak izlaganju „Algoritam bira umesto mene – koliko je moj izbor zaista moj?” za RAF Challenge 2027. Aplikacija radi na srpskom jeziku, latinicom. Prezentacija je odvojena.
 
-**[Pokreni eksperiment](https://djordje3002.github.io/AlgorithmLab/)** · [Tekst za izlaganje](docs/Govor.txt) · [Rezultati provera](docs/Provere.md)
+**[Pokreni eksperiment](https://djordje3002.github.io/AlgorithmLab/)** · [QR kod za projekciju](docs/AlgorithmLab-QR.png) · [Tekst za izlaganje](docs/Govor.txt) · [Rezultati provera](docs/Provere.md)
 
 ![Izbor snimaka, procena modela i poređenje preporuka](docs/AlgorithmLab-ekrani.png)
 

@@ -23,3 +23,7 @@ Sistemska dozvola za pokretanje zasebnog Chromium procesa iz komandnog okruženj
 Registar paketa nije bio dostupan iz radnog okruženja. Korišćene su lokalno dostupne kopije razvojnih paketa. Provera npm ci --dry-run --offline je završila uz upozorenje o opcionim WASM peer zavisnostima. Nova instalacija sa interneta nije proverena. Za otvaranje gotovog builda ne treba npm.
 
 Postojeća prezentacija nije menjana.
+
+## GitHub Pages
+
+Na [javnoj adresi](https://djordje3002.github.io/AlgorithmLab/) u Chrome-u na Macu sa prikazom 390 × 844 proveren je ponovni ulazak preko osvežavanja. Oba početna snimka su se reprodukovala. Probni primer je prikazao dve zamene, sve slike u poređenju su učitane i otvaraju se detalji i zaključak. Svi moduli PNG koda odgovaraju kodiranoj adresi. Fizičko skeniranje telefonom nije provereno.
