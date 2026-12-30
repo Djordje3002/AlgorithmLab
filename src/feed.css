@@ -780,3 +780,159 @@
     transition: none;
   }
 }
+.watchMeter {
+  display: grid;
+  gap: 10px;
+}
+.watchMeter > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.watchMeter svg,
+.watchMeter b,
+.activeTopic b {
+  color: var(--color);
+}
+.watchMeter span {
+  color: #d1daea;
+  margin-left: auto;
+  font-weight: 650;
+}
+.watchMeter b {
+  font-size: 19px;
+  min-width: 52px;
+  text-align: right;
+}
+.watchTrack,
+.signal > div {
+  position: relative;
+  background: #344152;
+  overflow: hidden;
+  height: 16px;
+  border-radius: 8px;
+}
+.watchTrack {
+  height: 10px;
+}
+.watchTrack i {
+  display: block;
+  background: var(--color);
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.22s linear;
+}
+.watchTrack:after,
+.signal > div:after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(25% - 2px),
+    #09132180 calc(25% - 2px) 25%
+  );
+}
+.signal b {
+  font-size: 21px;
+  width: 56px;
+  font-weight: 800;
+}
+.signal i {
+  transition-duration: 0.23s;
+}
+.signal.activeTopic > div {
+  box-shadow: 0 0 0 1.5px var(--color);
+}
+@media (min-width: 761px) {
+  .livePanel {
+    gap: clamp(11px, 1.85dvh, 23px);
+  }
+  .signals {
+    gap: clamp(8px, 1.5dvh, 17px);
+  }
+}
+@media (min-width: 761px) and (max-height: 790px) {
+  .livePanel {
+    gap: 10px;
+    padding: 16px 20px;
+  }
+  .signals {
+    gap: 7px;
+  }
+  .upcoming {
+    padding-top: 10px;
+  }
+  .upcoming .feedRow {
+    margin-bottom: 8px;
+  }
+  .upcoming img {
+    height: 64px;
+  }
+  .lastSignal {
+    min-height: 38px;
+    padding-block: 7px;
+  }
+}
+@media (min-width: 761px) and (max-height: 625px) {
+  .livePanel .upcoming {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .watchMeter {
+    gap: 5px;
+    margin-bottom: 2px;
+  }
+  .watchMeter > div:first-child {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .watchMeter svg {
+    height: 16px;
+    width: 16px;
+  }
+  .watchMeter b {
+    font-size: 16px;
+    min-width: 46px;
+  }
+  .watchTrack {
+    height: 7px;
+  }
+  .signal > div {
+    height: 10px;
+  }
+  .signal b {
+    font-size: 17px;
+    width: 44px;
+  }
+  .signals {
+    gap: 7px 20px;
+  }
+  .signal {
+    gap: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .signals {
+    column-gap: 13px;
+  }
+  .signal .topic {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .signal b {
+    font-size: 15px;
+    width: 39px;
+  }
+  .feedTotals small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watchTrack i,
+  .signal i {
+    transition: none;
+  }
+}

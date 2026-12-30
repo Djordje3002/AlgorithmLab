@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest'
-import { start, react, forecast, profile, reels } from '../src/feed'
+import { start, react, forecast, profile, reels, watch, duration } from '../src/feed'
 it('has 10 distinct clips per topic', () => {
   expect(new Set(reels.map((p) => p.video)).size).toBe(40)
   for (let i = 0; i < 4; i++) expect(reels.filter((p) => p.topic === i)).toHaveLength(10)
@@ -45,4 +45,54 @@ it('uses all 40 clips on a neutral scroll and remains usable afterwards', () => 
 })
 it('seeds the feed with the leading topic of the introductory experiment', () => {
   expect(reels[start([0, 0, 0.6, -0.6]).path[0]].topic).toBe(2)
+})
+it('rewards sustained attention live and changes the next recommendation on completion', () => {
+  const s = start(),
+    half = watch(s, 0, 3),
+    partial = watch(half, 0, 4.5),
+    full = watch(partial, 0, 6)
+  expect(profile(half)).toEqual(profile(s))
+  expect(profile(partial).percentages[0]).toBeGreaterThan(25)
+  expect(profile(full).percentages[0]).toBeGreaterThan(profile(partial).percentages[0])
+  expect(full.last).toMatchObject({ before: 25, after: 40, action: 'complete' })
+  expect(reels[forecast(full)[0]].topic).toBe(0)
+  expect(forecast(full).filter((id) => reels[id].topic === 0).length).toBeGreaterThan(
+    forecast(s).filter((id) => reels[id].topic === 0).length,
+  )
+  expect(profile(react(full, 'next'))).toEqual(profile(full))
+})
+it('uses quarter and half boundaries and corrects a skip if the viewer comes back', () => {
+  const forward = (n: number) => react(watch(start(), 0, n), 'next')
+  const fast = forward(1.49),
+    medium = forward(1.5),
+    half = forward(3)
+  expect(fast.last?.action).toBe('quick')
+  expect(medium.last?.action).toBe('skip')
+  expect(profile(fast).percentages[0]).toBeLessThan(profile(medium).percentages[0])
+  expect(profile(half).counts.skip).toBe(0)
+  const longer = watch(react(fast, 'back'), 0, 2)
+  expect(profile(longer)).toEqual(profile(medium))
+  expect(profile(watch(longer, 0, 6))).toEqual(profile(watch(start(), 0, 6)))
+})
+it('caps a clip at one complete viewing, filters stale events and handles both durations', () => {
+  expect(new Set(reels.map((_, i) => duration(i)))).toEqual(new Set([5, 6]))
+  const s = start(),
+    full = watch(s, 0, 8)
+  expect(full.watched[0]).toBe(6)
+  expect(watch(full, 0, 2)).toBe(full)
+  expect(watch(full, 0, 6)).toBe(full)
+  expect(watch(full, 0, NaN)).toBe(full)
+  const moved = react(full, 'next')
+  expect(watch(moved, 0, 6)).toBe(moved)
+  const old = { ...s, path: [9] }
+  expect(watch(old, 9, 5).last?.action).toBe('complete')
+})
+it('combines a positive view with a like but respects explicit negative feedback', () => {
+  const s = start(),
+    full = watch(s, 0, 6),
+    liked = react(full, 'like')
+  expect(profile(liked).percentages[0]).toBeGreaterThan(profile(full).percentages[0])
+  expect(profile(react(liked, 'like'))).toEqual(profile(full))
+  expect(profile(react(liked, 'less'))).toEqual(profile(react(s, 'less')))
+  expect(profile(react(react(watch(s, 0, 0.2), 'like'), 'next')).counts.skip).toBe(0)
 })

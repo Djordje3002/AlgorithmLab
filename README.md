@@ -11,11 +11,13 @@ Interaktivni dodatak izlaganju „Algoritam bira umesto mene – koliko je moj i
 Otvori [feed](https://djordje3002.github.io/AlgorithmLab/#feed) za ravnomeran početak ili dovrši šest izbora pa klikni na **Feed uživo** za početak iz naučenih težina. U katalogu je 40 objava, po deset za svaku temu. Profili su izmišljeni. Podaci o reakcijama su lokalni i brišu se pri izlasku iz feeda. Reset vraća početne težine.
 
 - Lajk ili dvostruki dodir dodaje 1,25. Dugme srca ponovo uklanja lajk.
-- Preskok oduzima 0,55. Skrol ili strelica nadole bez reakcije računa se kao preskok. Povratak ne menja skor.
+- Skrol unapred bez lajka pre četvrtine snimka oduzima 0,90. Od četvrtine do polovine oduzima 0,35. Povratak na prethodnu objavu ne računa se kao preskok.
+- Posle polovine snimka raste bonus za gledanje po formuli 1,4 × (odgledani deo − 0,5). Gledanje do kraja donosi ukupno +1,00. Lajk se sabira sa bonusom, a „Ne zanima me” ga poništava.
+- Vreme se računa iz reprodukcije vidljivog videa, do najdužeg odgledanog dela po objavi. Pauza, otvoren dijalog, skrivena kartica i automatsko ponavljanje ne dodaju sekunde. Duži pregled pri povratku može da ublaži ili ukloni preskok.
 - „Ne zanima me” oduzima 2,20 i sklanja temu za naredne četiri objave. Ako su sve teme sklonjene, najranije sklonjena se vraća prva.
 - Svaka objava ima najviše jednu važeću reakciju. Nova zamenjuje staru. Na tastaturi koristi ↑, ↓, L i N.
 
-U modulu src/feed.ts početnoj težini teme dodaje se zbir njenih reakcija. Za zbir x ≥ 0 koristimo 1 + x, a za x < 0 koristimo 1 / (1 − x). Normalizacija i zaokruživanje najvećim ostacima daju četiri ciljana udela sa zbirom od 100%. Stvarni redosled zavisi i od dostupnosti neviđenih snimaka. Za poslednjih najviše sedam objava računamo koliko svakoj temi nedostaje do cilja sa sledećom objavom. Trenutni lajk daje bonus 0,8 pri izboru sledeće teme. Posle dve uzastopne objave iste teme njen prioritet se smanjuje za 10. U detaljima su sledećih pet preporuka ako se procena ne promeni.
+U modulu src/feed.ts početnoj težini teme dodaje se zbir njenih reakcija. Za zbir x ≥ 0 koristimo 1 + x, a za x < 0 koristimo 1 / (1 − x). Normalizacija i zaokruživanje najvećim ostacima daju četiri ciljana udela sa zbirom od 100%. Stvarni redosled zavisi i od dostupnosti neviđenih snimaka. Za poslednjih najviše sedam objava računamo koliko svakoj temi nedostaje do cilja sa sledećom objavom. Pri izboru sledeće teme lajk daje bonus 0,8, a gledanje do kraja bez lajka 0,72. Posle dve uzastopne objave iste teme njen prioritet se smanjuje za 10. U detaljima su sledećih pet preporuka ako se procena ne promeni.
 
 Katalog je u public/reels.json. Četiri uvodna klipa dopunjuje 36 novih animacija, generisanih iz lokalnih JPG kadrova komandom `node scripts/reel-media.mjs` uz FFmpeg. Svaka nova animacija traje šest sekundi.
 

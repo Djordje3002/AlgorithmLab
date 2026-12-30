@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,13 +14,34 @@ import {
   CircleHelp,
   ArrowUpRight,
   Radio,
+  Timer,
+  CircleCheck,
 } from 'lucide-react'
-import { forecast, profile, react, reels, start, type Command, type FeedState } from './feed'
+import {
+  watch,
+  duration,
+  fraction,
+  forecast,
+  profile,
+  react,
+  reels,
+  start,
+  type Command,
+  type FeedState,
+} from './feed'
 import { topics } from './catalog'
 import { Modal, Topic, reduced } from './ui'
 
 const names = ['@pun.gas', '@mikrosvet', '@van.mape', '@u.pokretu']
-const labels = { like: 'Lajk', skip: 'Preskok', less: 'Ne zanima me', undo: 'Uklonjen lajk' }
+const labels = {
+  quick: 'Brz preskok',
+  watch: 'Gledanje',
+  complete: 'Do kraja',
+  like: 'Lajk',
+  skip: 'Preskok',
+  less: 'Ne zanima me',
+  undo: 'Uklonjen lajk',
+}
 const pad = (n: number) => String(n).padStart(2, '0')
 function Totals({ state }: { state: FeedState }) {
   const { counts } = profile(state)
@@ -63,6 +84,27 @@ function Queue({ state }: { state: FeedState }) {
     </div>
   )
 }
+function WatchMeter({ state }: { state: FeedState }) {
+  const id = state.path[state.cursor],
+    f = fraction(state, id),
+    percent = Math.floor(f * 100)
+  const seconds = (Math.floor((state.watched[id] ?? 0) * 10) / 10).toFixed(1).replace('.', ',')
+  return (
+    <div className={'watchMeter t' + reels[id].topic}>
+      <div>
+        {f === 1 ? <CircleCheck /> : <Timer />}
+        <strong>{f === 1 ? 'Odgledano' : 'Vreme gledanja'}</strong>
+        <span>
+          {seconds} / {duration(id)} s
+        </span>
+        <b>{percent}%</b>
+      </div>
+      <div className="watchTrack" role="progressbar" aria-label="Odgledano" aria-valuenow={percent}>
+        <i style={{ width: f * 100 + '%' }} />
+      </div>
+    </div>
+  )
+}
 function Live({ state, details, seed }: { state: FeedState; details: () => void; seed: string }) {
   const { percentages } = profile(state),
     last = state.last
@@ -77,11 +119,23 @@ function Live({ state, details, seed }: { state: FeedState; details: () => void;
           Detalji <ArrowUpRight />
         </button>
       </div>
+      <WatchMeter state={state} />
       <div className="signals">
         {topics.map((name, t) => (
-          <div key={name} className={'signal t' + t}>
+          <div
+            key={name}
+            className={
+              'signal t' + t + (reels[state.path[state.cursor]].topic === t ? ' activeTopic' : '')
+            }
+          >
             <Topic id={t} />
-            <div>
+            <div
+              role="meter"
+              aria-label={name}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percentages[t]}
+            >
               <i style={{ width: percentages[t] + '%' }} />
             </div>
             <b>{percentages[t]}%</b>
@@ -107,9 +161,24 @@ function Live({ state, details, seed }: { state: FeedState; details: () => void;
     </aside>
   )
 }
-function Player({ id, suspended, heart }: { id: number; suspended: boolean; heart: () => void }) {
+function playback(v: HTMLVideoElement | null) {
+  if (!v || v.seeking || !v.played.length) return 0
+  return Math.min(v.currentTime, v.played.end(0))
+}
+function Player({
+  id,
+  suspended,
+  heart,
+  report,
+  video,
+}: {
+  video: RefObject<HTMLVideoElement | null>
+  id: number
+  suspended: boolean
+  heart: () => void
+  report: (seconds: number) => void
+}) {
   const p = reels[id],
-    video = useRef<HTMLVideoElement>(null),
     progress = useRef<HTMLDivElement>(null)
   const [paused, pause] = useState(reduced),
     [failed, fail] = useState(false)
@@ -119,10 +188,17 @@ function Player({ id, suspended, heart }: { id: number; suspended: boolean; hear
     const v = video.current
     if (!v || paused || suspended || failed) return
     let active = true
-    v.play().catch(() => {
-      if (active) pause(true)
-    })
+    function toggleVisibility() {
+      if (document.hidden) v!.pause()
+      else
+        v!.play().catch(() => {
+          if (active && !document.hidden) pause(true)
+        })
+    }
+    document.addEventListener('visibilitychange', toggleVisibility)
+    toggleVisibility()
     return () => {
+      document.removeEventListener('visibilitychange', toggleVisibility)
       active = false
       v.pause()
     }
@@ -149,13 +225,22 @@ function Player({ id, suspended, heart }: { id: number; suspended: boolean; hear
             ref={video}
             muted
             playsInline
-            loop
+            disablePictureInPicture
+            onEnded={(e) => {
+              if (!document.hidden && !suspended) report(duration(id))
+              const v = e.currentTarget
+              v.currentTime = 0
+              if (!paused && !suspended && !document.hidden) v.play().catch(() => pause(true))
+            }}
             poster={p.image}
             src={p.video}
             aria-label={p.title}
             onError={() => fail(true)}
             onTimeUpdate={(e) => {
               const v = e.currentTarget
+              if (!document.hidden && !suspended) {
+                report(playback(v))
+              }
               if (progress.current && v.duration)
                 progress.current.style.transform = 'scaleX(' + v.currentTime / v.duration + ')'
             }}
@@ -178,6 +263,8 @@ function Player({ id, suspended, heart }: { id: number; suspended: boolean; hear
 }
 export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
   const [state, setState] = useState(() => start(base))
+  const [epoch, restart] = useState(0)
+  const player = useRef<HTMLVideoElement>(null)
   const [dialog, setDialog] = useState(false)
   const [direction, setDir] = useState(1)
   const [burst, pop] = useState(0)
@@ -191,7 +278,7 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
     ? sim
       ? 'Početak iz simuliranih izbora'
       : 'Početak iz tvojih šest izbora'
-    : 'Sve teme kreću sa 25%. Lajkuj ili preskoči'
+    : 'Udeo raste posle pola snimka'
   function dispatch(cmd: Command) {
     if (cmd === 'heart' || cmd === 'like') {
       if (cmd === 'heart' || !liked) pop((n) => n + 1)
@@ -199,7 +286,8 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
       setDir(cmd === 'back' ? -1 : 1)
       pop(0)
     }
-    setState((prev) => react(prev, cmd))
+    const seconds = playback(player.current)
+    setState((prev) => react(watch(prev, id, seconds), cmd))
   }
   useEffect(() => {
     if (dialog) return
@@ -247,6 +335,7 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
             className="border"
             aria-label="Resetuj feed"
             onClick={() => {
+              restart((n) => n + 1)
               setState(start(base))
               setDir(1)
               pop(0)
@@ -299,8 +388,17 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
       >
         <div className={'feedStage t' + p.topic}>
           <section className="reelWindow" aria-label="Za tebe">
-            <div key={id} className={direction === 1 ? 'reel forward' : 'reel reverse'}>
-              <Player id={id} suspended={dialog} heart={() => dispatch('heart')} />
+            <div key={epoch + '-' + id} className={direction === 1 ? 'reel forward' : 'reel reverse'}>
+              <Player
+                id={id}
+                suspended={dialog}
+                video={player}
+                report={(seconds) => {
+                  if (seconds <= (state.watched[id] ?? 0)) return
+                  setState((prev) => watch(prev, id, seconds))
+                }}
+                heart={() => dispatch('heart')}
+              />
               <div className="clipMeta">
                 <Topic id={p.topic} />
                 <span>{pad(state.cursor + 1)}</span>
@@ -327,9 +425,9 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
                 <CircleMinus />
                 Ne zanima me
               </button>
-              <button onClick={() => dispatch('skip')}>
+              <button onClick={() => dispatch('next')}>
                 <SkipForward />
-                Preskoči
+                {liked || fraction(state, id) >= 0.5 ? 'Dalje' : 'Preskoči'}
               </button>
             </div>
           </section>
@@ -363,11 +461,22 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
             {seed}. Svaki procenat je ciljani udeo teme u preporukama. Pet sličica pokazuje trenutni plan
             koji se menja sa svakom novom reakcijom.
           </p>
+          <h3>Koliko si odgledao?</h3>
+          <p>
+            Skrol pre 25% snimka znači brz preskok (−0,90), a od 25% do polovine običan preskok (−0,35).
+            Na polovini je uticaj neutralan. Dalje raste do +0,70, a ceo snimak donosi ukupno +1,00.
+          </p>
+          <p>
+            Računamo najduži odgledani deo svake objave. Pauza, otvoreni detalji, skrivena kartica i
+            automatsko ponavljanje ne dodaju vreme. Ako se vratiš i pogledaš više, prethodni preskok se
+            ublažava ili briše.
+          </p>
           <h3>Šta menja sledeću objavu?</h3>
           <p>
             Dvaput dodirni snimak ili pritisni srce za lajk (+1,25). Ponovni pritisak na srce uklanja
-            lajk. Skrol unapred bez reakcije računa se kao preskok (−0,55). „Ne zanima me” (−2,20)
-            sklanja temu na četiri objave. Ako su sve sklonjene, prva se vraća najranije sklonjena.
+            lajk. Lajk se sabira sa gledanjem i sprečava kaznu za preskok. „Ne zanima me” (−2,20)
+            poništava bonus za gledanje i sklanja temu na četiri objave. Ako su sve sklonjene, prva se
+            vraća najranije sklonjena.
           </p>
           <p>
             Povuci nadole za prethodnu objavu. Svaka ima samo jednu važeću reakciju. Nova reakcija
@@ -380,8 +489,8 @@ export function Feed({ base, sim }: { base?: number[]; sim: boolean }) {
           </p>
           <p>
             Prednost imaju neviđene objave i teme koje su u poslednjih sedam objava bile ispod cilja.
-            Lajk daje dodatnu prednost odmah, a posle dve iste teme tražimo promenu. Posle svih 40 objave
-            se ponavljaju.
+            Lajk ili gledanje do kraja daju dodatnu prednost odmah, a posle dve iste teme tražimo
+            promenu. Posle svih 40 objave se ponavljaju.
           </p>
           <p>
             Ovo je obrazovni model sa izmišljenim profilima i animiranim AI kadrovima. Pravila su
